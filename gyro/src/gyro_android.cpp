@@ -55,6 +55,7 @@ static jclass GetClass(JNIEnv* env, const char* classname)
 extern "C" {
 #endif
 
+int debug_log_count = 0;
 JNIEXPORT void JNICALL Java_com_defold_android_gyro_GyroExtension_HandleSensorChanged(JNIEnv *env, jobject obj, jfloatArray matrix) {
     // convert rotation matrix to a quaternion since this is what is most useful
     // in Defold. go.set_rotation() operates on a quaternion for instance.
@@ -99,6 +100,11 @@ JNIEXPORT void JNICALL Java_com_defold_android_gyro_GyroExtension_HandleSensorCh
 		g_GyroData->quat[0] = (m02 + m20) / S;
 		g_GyroData->quat[1] = (m12 + m21) / S;
 		g_GyroData->quat[2] = 0.25 * S;
+	}
+	
+	if (debug_log_count++ < 300) {
+		GyroData* data = g_GyroData;
+		dmLogUserDebug("[gyro] jni data update: %.3f, %.3f, %.3f, %.3f, count: %d", data->quat[0], data->quat[1], data->quat[2], data->quat[3], debug_log_count);
 	}
 }
 
