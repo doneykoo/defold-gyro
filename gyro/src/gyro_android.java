@@ -62,7 +62,14 @@ class GyroExtension implements SensorEventListener {
 		if (mSensor == null) {
 			Log.w(TAG, "Unable to find a rotation sensor. The Gyro extension will not function properly without it.");
 		}
-		mSensorManager.registerListener(this, mSensor, SensorManager.SENSOR_DELAY_GAME);
+		// @see: doc: https://developer.android.com/develop/sensors-and-location/sensors/sensors_overview#sensors-monitor
+		// delay as an absolute value (in microseconds).
+		// 1000 microseconds (us) = 1 millisecond (ms) = 1/1000 second (s)
+		// SENSOR_DELAY_GAME (20,000 microsecond delay) = 20 ms = 50 Hz
+		// SENSOR_DELAY_UI (60,000 microsecond delay) = 60 ms = 16.667 Hz
+		// SENSOR_DELAY_FASTEST (0 microsecond delay)
+		int delay = SensorManager.SENSOR_DELAY_GAME;
+		mSensorManager.registerListener(this, mSensor, delay);
 	}
 
 	private void stop(Context context) {
